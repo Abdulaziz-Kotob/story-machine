@@ -11,24 +11,23 @@ function CommentIcon() {
   );
 }
 
-export default function ChapterEditor({
+// The text side of a chapter (the right-hand page of a spread).
+export default function ChapterText({
   slug,
   index,
-  initialTitle,
-  initialText,
-  image,
   number,
+  title,
+  text,
+  onSaved,
 }: {
   slug: string;
   index: number;
-  initialTitle: string;
-  initialText: string;
-  image: string;
   number: number;
+  title: string;
+  text: string;
+  onSaved: (chapter: { title: string; text: string }) => void;
 }) {
-  const [title, setTitle] = useState(initialTitle);
-  const [text, setText] = useState(initialText);
-  const [saved, setSaved] = useState({ title: initialTitle, text: initialText });
+  const [draftText, setDraftText] = useState(text);
   const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -37,10 +36,10 @@ export default function ChapterEditor({
     const res = await fetch("/api/story-edit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, chapter: index, title, text }),
+      body: JSON.stringify({ slug, chapter: index, title, text: draftText }),
     });
     if (res.ok) {
-      setSaved({ title, text });
+      onSaved({ title, text: draftText });
       setStatus("تم الحفظ");
       setEditing(false);
     } else {
@@ -50,54 +49,48 @@ export default function ChapterEditor({
   }
 
   function cancel() {
-    setTitle(saved.title);
-    setText(saved.text);
+    setDraftText(text);
     setStatus(null);
     setEditing(false);
   }
 
   return (
-    <section className="grid gap-6 md:grid-cols-2 md:items-start">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt={saved.title} className="w-full rounded-xl border border-line bg-white shadow-sm" />
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          {editing ? (
-            <input className="input text-lg font-bold" value={title} onChange={(e) => setTitle(e.target.value)} />
-          ) : (
-            <h2 className="text-xl text-ink">
-              {number}. {saved.title}
-            </h2>
-          )}
-          <button
-            type="button"
-            onClick={() => setEditing((v) => !v)}
-            className="btn btn-ghost shrink-0 px-2 py-1"
-            aria-label="تعديل الفصل"
-            title="تعديل الفصل"
-          >
-            <CommentIcon />
+    <div className="flex h-full flex-col bg-paper p-6">
+      <div className="flex justify-start">
+        <button
+          type="button"
+          onClick={() => setEditing((v) => !v)}
+          className="btn btn-ghost shrink-0 px-2 py-1"
+          aria-label="تعديل الفصل"
+          title="تعديل الفصل"
+        >
+          <CommentIcon />
+        </button>
+      </div>
+
+      <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
+        {editing ? (
+          <textarea
+            className="input h-full min-h-48 font-serif text-lg leading-8"
+            value={draftText}
+            onChange={(e) => setDraftText(e.target.value)}
+          />
+        ) : (
+          <p className="font-serif text-lg leading-8 text-ink">{text}</p>
+        )}
+      </div>
+
+      {editing && (
+        <div className="mt-3 flex gap-2">
+          <button type="button" className="btn btn-sun" onClick={save}>
+            حفظ
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={cancel}>
+            إلغاء
           </button>
         </div>
-
-        {editing ? (
-          <>
-            <textarea className="input mt-3 font-serif text-lg leading-8" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
-            <div className="mt-3 flex gap-2">
-              <button type="button" className="btn btn-sun" onClick={save}>
-                حفظ
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={cancel}>
-                إلغاء
-              </button>
-            </div>
-          </>
-        ) : (
-          <p className="mt-3 font-serif text-lg leading-8 text-ink">{saved.text}</p>
-        )}
-
-        {status && <p className="mt-2 text-sm text-ink-2">{status}</p>}
-      </div>
-    </section>
+      )}
+      {status && <p className="mt-2 text-sm text-ink-2">{status}</p>}
+    </div>
   );
 }

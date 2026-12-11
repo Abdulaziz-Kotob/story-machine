@@ -142,6 +142,47 @@ h1, h2, h3 {
 .badge.warn { background: var(--warn-bg); color: #8a6100; }
 .badge.bad { background: var(--bad-bg); color: var(--bad); }
 
+/* Book: pages turn about the spine (right edge, since the UI is RTL). */
+.book { perspective: 2400px; }
+.book-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  z-index: 30;
+  transform-origin: right center; /* the spine is the middle of the book */
+  transform-style: preserve-3d;
+}
+.book-front,
+.book-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 6px 18px 18px 6px;
+  overflow: hidden;
+}
+.book-front {
+  background: var(--paper);
+  box-shadow: inset 14px 0 18px -14px rgba(31, 51, 48, 0.35), 0 18px 40px -22px rgba(20, 45, 40, 0.6);
+}
+.book-back {
+  transform: rotateY(180deg);
+  background: var(--paper-2);
+  box-shadow: inset -14px 0 18px -14px rgba(31, 51, 48, 0.35);
+}
+.book-flip-fwd { animation: book-flip-fwd 0.8s ease-in-out both; }
+.book-flip-back { animation: book-flip-back 0.8s ease-in-out both; }
+@keyframes book-flip-fwd {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+@keyframes book-flip-back {
+  from { transform: rotateY(180deg); }
+  to { transform: rotateY(0deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
