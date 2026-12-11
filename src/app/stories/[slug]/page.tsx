@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { stories, storyIds } from "@/content/stories";
+import ChapterEditor from "./chapter-editor";
 
 export function generateStaticParams() {
   return storyIds.map((slug) => ({ slug }));
@@ -39,16 +40,15 @@ async function StoryContent({ params }: { params: Promise<{ slug: string }> }) {
 
       <div className="mt-10 flex flex-col gap-12">
         {story.chapters.map((c, i) => (
-          <section key={i} className="grid gap-6 md:grid-cols-2 md:items-start">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.image} alt={c.title} className="w-full rounded-xl border border-line bg-white shadow-sm" />
-            <div>
-              <h2 className="text-xl text-ink">
-                {i + 1}. {c.title}
-              </h2>
-              <p className="mt-3 font-serif text-lg leading-8 text-ink">{c.text}</p>
-            </div>
-          </section>
+          <ChapterEditor
+            key={i}
+            slug={slug}
+            index={i}
+            number={i + 1}
+            initialTitle={c.title}
+            initialText={c.text}
+            image={c.image}
+          />
         ))}
       </div>
     </article>
