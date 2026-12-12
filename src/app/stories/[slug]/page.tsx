@@ -31,14 +31,10 @@ async function StoryContent({ params }: { params: Promise<{ slug: string }> }) {
   if (!story) notFound();
 
   return (
-    <article className="px-6 py-10 sm:px-10">
-      <Link href="/" className="text-sm text-ink-2 hover:text-ink">
-        ← كل القصص
-      </Link>
-      <h1 className="mt-4 text-3xl text-ink sm:text-4xl">{story.title}</h1>
-      <p className="mt-2 text-sm text-ink-2">{story.chapters.length} فصول</p>
-
-      <StoryBook slug={slug} title={story.title} chapters={story.chapters} />
+    <article className="flex justify-center px-6 py-10 sm:px-10">
+      <div className="w-full">
+        <StoryBook slug={slug} title={story.title} chapters={story.chapters} />
+      </div>
     </article>
   );
 }
