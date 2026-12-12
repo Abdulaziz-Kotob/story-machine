@@ -109,7 +109,7 @@ export default function StoryBook({ title, chapters: initial }: { slug: string; 
   return (
     <div className="-mx-6 py-8 sm:-mx-10">
       <div
-        className="book relative mx-auto aspect-square w-[min(600px,80vw,70vh)] rounded-xl shadow-[0_30px_50px_-22px_rgba(20,45,40,0.55)] outline-none"
+        className="book relative mx-auto aspect-square w-[min(600px,80vw,70vh)] outline-none"
         tabIndex={0}
         role="region"
         aria-label="كتاب القصة"
