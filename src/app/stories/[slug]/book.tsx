@@ -38,8 +38,8 @@ function curlSlice(i: number, front: React.ReactNode, back: React.ReactNode, dir
 // State k (1..N) = spread: picture of chapter k on the left, its text on the right.
 // State N+1 = closed: the back cover is on the right.
 // A turning leaf is the left page it leaves (front) and the right page it lands on (back).
-export default function StoryBook({ slug, title, chapters: initial }: { slug: string; title: string; chapters: Chapter[] }) {
-  const [chapters, setChapters] = useState(initial);
+export default function StoryBook({ title, chapters: initial }: { slug: string; title: string; chapters: Chapter[] }) {
+  const chapters = initial;
   const n = chapters.length;
   const [t, setT] = useState(0);
   const [flip, setFlip] = useState<Flip | null>(null);
@@ -55,20 +55,7 @@ export default function StoryBook({ slug, title, chapters: initial }: { slug: st
     setFlip(null);
   }
 
-  function saveChapter(i: number, c: { title: string; text: string }) {
-    setChapters((prev) => prev.map((x, j) => (j === i ? { ...x, title: c.title, text: c.text } : x)));
-  }
-
-  const textPage = (i: number) => (
-    <ChapterText
-      slug={slug}
-      index={i}
-      number={i + 1}
-      title={chapters[i].title}
-      text={chapters[i].text}
-      onSaved={(c) => saveChapter(i, c)}
-    />
-  );
+  const textPage = (i: number) => <ChapterText text={chapters[i].text} />;
 
   const picPage = (i: number) => (
     <div className="book-pic">

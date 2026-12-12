@@ -199,6 +199,11 @@ h1, h2, h3 {
   50% { transform: rotateY(var(--b, -5deg)); }
 }
 
+/* Chapter text: fills the page, no scroll bar. */
+.book-txt { height: 100%; display: flex; flex-direction: column; padding: 22px 24px 18px; background: var(--paper); }
+.book-txt-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; }
+.book-txt-p { font-family: var(--font-serif, Amiri, serif); margin: 0; width: 100%; line-height: 1.75; text-align: justify; color: var(--ink); }
+
 /* Book pieces: the pages sit in two halves; the closed book shows only its cover. */
 .book-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
 .book-half-l { left: 0; }
