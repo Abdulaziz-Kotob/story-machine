@@ -221,6 +221,7 @@ h1, h2, h3 {
 .book-cover { position: relative; height: 100%; overflow: hidden; background: #cfe9f5; }
 .book-cover-art { position: absolute; inset: 0; }
 .book-cover-art svg { width: 100%; height: 100%; display: block; }
+.book-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .book-frame {
   position: absolute;
   left: 8%;

@@ -38,7 +38,7 @@ function curlSlice(i: number, front: React.ReactNode, back: React.ReactNode, dir
 // State k (1..N) = spread: picture of chapter k on the left, its text on the right.
 // State N+1 = closed: the back cover is on the right.
 // A turning leaf is the left page it leaves (front) and the right page it lands on (back).
-export default function StoryBook({ title, chapters: initial }: { slug: string; title: string; chapters: Chapter[] }) {
+export default function StoryBook({ title, cover, chapters: initial }: { slug: string; title: string; cover?: string; chapters: Chapter[] }) {
   const chapters = initial;
   const n = chapters.length;
   const [t, setT] = useState(0);
@@ -66,7 +66,12 @@ export default function StoryBook({ title, chapters: initial }: { slug: string; 
 
   const coverPage = (
     <div className="book-cover">
-      <div className="book-cover-art" dangerouslySetInnerHTML={{ __html: COVER_ART }} />
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="book-cover-img" src={cover} alt="" />
+      ) : (
+        <div className="book-cover-art" dangerouslySetInnerHTML={{ __html: COVER_ART }} />
+      )}
       <div className="book-frame">
         <div className="book-title">{title}</div>
       </div>

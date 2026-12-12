@@ -33,7 +33,7 @@ async function StoryContent({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <article className="flex justify-center px-6 py-10 sm:px-10">
       <div className="w-full">
-        <StoryBook slug={slug} title={story.title} chapters={story.chapters} />
+        <StoryBook slug={slug} title={story.title} cover={story.cover} chapters={story.chapters} />
       </div>
     </article>
   );
