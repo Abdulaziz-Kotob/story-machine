@@ -142,7 +142,8 @@ h1, h2, h3 {
 .badge.warn { background: var(--warn-bg); color: #8a6100; }
 .badge.bad { background: var(--bad-bg); color: var(--bad); }
 
-/* Book: pages turn about the spine (right edge, since the UI is RTL). */
+/* Book (English, left to right). The turning leaf is cut into vertical slices that
+   are hinged one after another at the spine, so the paper bends as it turns. */
 .book { perspective: 2400px; }
 .book-leaf {
   position: absolute;
@@ -151,36 +152,51 @@ h1, h2, h3 {
   left: 0;
   width: 50%;
   z-index: 30;
-  transform-origin: right center; /* the spine is the middle of the book */
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.curl-slice {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform-origin: 100% 50%; /* each slice hinges on its right edge */
   transform-style: preserve-3d;
 }
-.book-front,
-.book-back {
+.curl-clip {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 6px 18px 18px 6px;
-  overflow: hidden;
-}
-.book-front {
   background: var(--paper);
-  box-shadow: inset 14px 0 18px -14px rgba(31, 51, 48, 0.35), 0 18px 40px -22px rgba(20, 45, 40, 0.6);
 }
-.book-back {
+.curl-clip-back {
   transform: rotateY(180deg);
   background: var(--paper-2);
-  box-shadow: inset -14px 0 18px -14px rgba(31, 51, 48, 0.35);
 }
-.book-flip-fwd { animation: book-flip-fwd 0.8s ease-in-out both; }
-.book-flip-back { animation: book-flip-back 0.8s ease-in-out both; }
-@keyframes book-flip-fwd {
+.curl-copy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.curl-head-fwd { animation: curl-head-fwd 1.2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+.curl-head-bk { animation: curl-head-bk 1.2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+.curl-lag { animation: curl-lag 1.2s ease-in-out both; }
+@keyframes curl-head-fwd {
   from { transform: rotateY(0deg); }
   to { transform: rotateY(180deg); }
 }
-@keyframes book-flip-back {
+@keyframes curl-head-bk {
   from { transform: rotateY(180deg); }
   to { transform: rotateY(0deg); }
+}
+/* Each following slice bends back a little mid-turn, so the free edge lags and the page curls. */
+@keyframes curl-lag {
+  0%, 100% { transform: rotateY(0deg); }
+  50% { transform: rotateY(var(--b, -5deg)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

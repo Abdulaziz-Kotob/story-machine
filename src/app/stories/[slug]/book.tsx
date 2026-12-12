@@ -6,12 +6,33 @@ import ChapterText from "./chapter-editor";
 type Chapter = { title: string; text: string; image: string };
 type Flip = { from: number; to: number; dir: "fwd" | "back" };
 
+// The turning leaf is cut into SLICES vertical strips. Strip 0 hinges on the spine and
+// each next strip hinges on the previous one, so the paper bends as it turns.
+const SLICES = 8;
+
+function curlSlice(i: number, front: React.ReactNode, back: React.ReactNode, dir: "fwd" | "back"): React.ReactNode {
+  const head = i === 0;
+  const style: React.CSSProperties = head
+    ? { left: `${((SLICES - 1) / SLICES) * 100}%`, width: `${100 / SLICES}%` }
+    : { left: "-100%", width: "100%", "--b": "-5deg" } as React.CSSProperties;
+  return (
+    <div key={i} className={head ? `curl-slice curl-head-${dir === "fwd" ? "fwd" : "bk"}` : "curl-slice curl-lag"} style={style}>
+      <div className="curl-clip">
+        <div className="curl-copy" style={{ width: `${SLICES * 100}%`, left: `${-(SLICES - 1 - i) * 100}%` }}>{front}</div>
+      </div>
+      <div className="curl-clip curl-clip-back">
+        <div className="curl-copy" style={{ width: `${SLICES * 100}%`, left: `${-i * 100}%` }}>{back}</div>
+      </div>
+      {i < SLICES - 1 && curlSlice(i + 1, front, back, dir)}
+    </div>
+  );
+}
+
 // The book opens as spreads: the picture of a chapter on the left page and its
 // text on the right page. Pages turn from left to right, like an English book.
 //
-// The leaf for chapter k has its picture on the front (left, at rest) and the
-// text of chapter k+1 on the back (right, after it turns), so each spread shows
-// a picture on the left and text on the right.
+// A turning leaf starts on the left page (its front is the picture it leaves) and
+// folds over the spine onto the right page (its back is the text it lands on).
 export default function StoryBook({ slug, chapters: initial }: { slug: string; chapters: Chapter[] }) {
   const [chapters, setChapters] = useState(initial);
   const total = chapters.length;
@@ -33,10 +54,12 @@ export default function StoryBook({ slug, chapters: initial }: { slug: string; c
     setChapters((prev) => prev.map((x, j) => (j === i ? { ...x, title: c.title, text: c.text } : x)));
   }
 
-  // While a leaf turns, it covers the left page; the pages under it are:
-  const leafIndex = flip ? Math.min(flip.from, flip.to) : -1;
-  const leftBase = flip && flip.dir === "fwd" ? flip.to : cur;
-  const rightBase = flip && flip.dir === "back" ? flip.to : cur;
+  // While a leaf turns, the pages under it and the two faces of the leaf are:
+  const fwd = flip?.dir === "fwd";
+  const leftBase = flip ? (fwd ? flip.to : flip.from) : cur;
+  const rightBase = flip ? (fwd ? flip.from : flip.to) : cur;
+  const leafFront = flip ? (fwd ? flip.from : flip.to) : cur; // picture page on the left
+  const leafBack = flip ? (fwd ? flip.to : flip.from) : cur; // text page on the right
 
   const textPage = (i: number) => (
     <ChapterText
@@ -77,17 +100,16 @@ export default function StoryBook({ slug, chapters: initial }: { slug: string; c
         {/* Spine shadow. */}
         <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-10 -translate-x-1/2 bg-gradient-to-r from-transparent via-black/10 to-transparent" />
 
-        {/* The turning leaf. */}
+        {/* The turning leaf: it bends as it folds over the spine from the left page to the right. */}
         {flip && (
           <div
             key={`${flip.from}-${flip.to}`}
-            className={`book-leaf ${flip.dir === "fwd" ? "book-flip-fwd" : "book-flip-back"}`}
+            className="book-leaf"
             onAnimationEnd={(e) => {
-              if (e.target === e.currentTarget) finish();
+              if (e.animationName.startsWith("curl-head")) finish();
             }}
           >
-            <div className="book-front">{picPage(leafIndex)}</div>
-            <div className="book-back">{textPage(leafIndex + 1)}</div>
+            {curlSlice(0, picPage(leafFront), textPage(leafBack), fwd ? "fwd" : "back")}
           </div>
         )}
       </div>
