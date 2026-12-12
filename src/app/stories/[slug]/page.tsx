@@ -38,7 +38,7 @@ async function StoryContent({ params }: { params: Promise<{ slug: string }> }) {
       <h1 className="mt-4 text-3xl text-ink sm:text-4xl">{story.title}</h1>
       <p className="mt-2 text-sm text-ink-2">{story.chapters.length} فصول</p>
 
-      <StoryBook slug={slug} chapters={story.chapters} />
+      <StoryBook slug={slug} title={story.title} chapters={story.chapters} />
     </article>
   );
 }

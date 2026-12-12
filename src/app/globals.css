@@ -199,6 +199,58 @@ h1, h2, h3 {
   50% { transform: rotateY(var(--b, -5deg)); }
 }
 
+/* Book pieces: the pages sit in two halves; the closed book shows only its cover. */
+.book-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.book-half-l { left: 0; }
+.book-half-r { right: 0; }
+.book-empty { height: 100%; }
+.book-pic {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: #fff;
+}
+.book-pic img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.book-cover { position: relative; height: 100%; overflow: hidden; background: #cfe9f5; }
+.book-cover-art { position: absolute; inset: 0; }
+.book-cover-art svg { width: 100%; height: 100%; display: block; }
+.book-frame {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 7%;
+  height: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.book-title {
+  font-family: var(--font-serif, Amiri, serif);
+  font-weight: 700;
+  font-size: clamp(24px, 4.2vw, 48px);
+  line-height: 1.3;
+  width: 100%;
+  background: linear-gradient(90deg, #b8860b, #ffd700 25%, #fff6b0 50%, #ffd700 75%, #b8860b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.9)) drop-shadow(0 0 10px rgba(255, 200, 0, 0.6));
+}
+.book-bcover {
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(160deg, #a8d8b9 0%, #7fc294 40%, #5ea978 75%, #4f9470 100%);
+}
+.book-bcover img { width: 58%; height: auto; max-height: 72%; object-fit: contain; mix-blend-mode: multiply; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
